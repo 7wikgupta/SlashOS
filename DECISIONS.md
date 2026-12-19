@@ -4,3 +4,9 @@
 - **Graph layout:** dagre/elk auto-layout vs a simple file-grouped column grid → **column grid of per-file group boxes**. No extra dependency, it's deterministic, and it matches "nodes grouped by file".
 - **Local dev for the Python function:** `vercel dev` (needs login) vs a stdlib `http.server` wrapper plus a dev-only Next rewrite → **wrapper** (`scripts/dev_api.py`). Production uses Vercel's native `api/*.py` routing, so the rewrite is off outside development.
 - **Zipball download:** `api.github.com/repos/{o}/{r}/zipball` via `urllib` (stdlib, no deps). Local timing: about 1.0 s for both demo repos (416 KB and 574 KB).
+- **Resolver input shape:** `resolve_calls({path: source})` vs pre-parsed ASTs → **sources** (trivial for tests to build; `parse_all` is exported so `analyze.py` parses once for nodes and once inside the resolver, which is cheap at ≤300 files).
+- **Confidence rules:** `exact` = same-file def, import (incl. aliases, relative imports, package re-exports), `module.attr` through an imported module, `self./cls.` method on the enclosing class. `likely` = `obj.m()` with an unknown receiver where exactly one class in the repo defines `m`. Everything else in the repo is `unresolved` (`?::<call as written>`).
+- **Calls into external libraries and builtins** (`pd.DataFrame`, `json.dumps`, `len`) are **dropped**, not marked unresolved. They can never be in-repo callers or callees, so they don't affect blast radius; including them roughly doubled the unresolved count with noise (Oz: 738 → 533).
+- **`api/resolver.py` exposes a stub 404 `handler`:** Vercel treats every `api/*.py` as a function. The stub keeps the spec's file location without risking a build failure.
+- **Download:** `codeload.github.com/{repo}/zip/HEAD` rather than `api.github.com/.../zipball`. It isn't subject to the 60 req/h unauthenticated REST API limit (Vercel egress IPs are shared).
+- **Error status codes:** not_found 404, too_large 413, not_python 422, timeout 408.
