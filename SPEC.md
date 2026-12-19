@@ -1,4 +1,4 @@
-# CodeMap — spec for Claude Code
+# SlashOS — spec for Claude Code
 
 ## What we're building
 A web app: paste a public GitHub URL of a **Python** repo → see a map of its files and functions → click any function to see who calls it and **what breaks if you change it** (blast radius) → generate an `AGENTS.md` for the repo from the graph.
@@ -82,5 +82,6 @@ Response:
 - Keep going through the phases without asking for approval unless something blocks you.
 - After each phase: run tests, commit with a clear message, push (Vercel auto-deploys), then confirm the live URL works.
 - If a choice has real tradeoffs (library, approach), pick the simpler one, and add a line to `DECISIONS.md`: options considered, what you chose, why.
-- Demo repos to test with: a small Python repo (~20 files) and a medium one (~150 files).
-- 
+- Demo repos to test with: https://github.com/7wikgupta/Oz, https://github.com/7wikgupta/demandsupplyharabara
+- Use the TDD skill for api/resolver.py only.
+
