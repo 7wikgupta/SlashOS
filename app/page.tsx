@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import GraphView from "@/components/GraphView";
 import SidePanel from "@/components/SidePanel";
 import { blastRadius, buildIndex } from "@/lib/graph";
+import { generateAgentsMd } from "@/lib/agentsmd";
 import type { ApiError, Graph } from "@/lib/types";
 
 const DEMOS = ["https://github.com/7wikgupta/Oz", "https://github.com/7wikgupta/demandsupplyharabara"];
@@ -16,6 +17,7 @@ export default function Home() {
   const [selected, setSelected] = useState<string | null>(null);
   const [showUnresolved, setShowUnresolved] = useState(false);
   const [query, setQuery] = useState("");
+  const [agentsMd, setAgentsMd] = useState<string | null>(null);
 
   const idx = useMemo(() => (graph ? buildIndex(graph) : null), [graph]);
   const highlight = useMemo(() => {
@@ -34,6 +36,7 @@ export default function Home() {
     setError(null);
     setGraph(null);
     setSelected(null);
+    setAgentsMd(null);
     try {
       const r = await fetch("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ repo_url: target.trim() }) });
       const text = await r.text();
@@ -82,6 +85,11 @@ export default function Home() {
             </label>{" "}
             · {(graph.stats.ms / 1000).toFixed(1)}s
           </div>
+        )}
+        {graph && (
+          <button className="secondary" onClick={() => setAgentsMd(generateAgentsMd(graph))}>
+            Generate AGENTS.md
+          </button>
         )}
       </header>
 
@@ -141,6 +149,21 @@ export default function Home() {
             <GraphView graph={shownGraph} selectedId={selected} highlight={highlight} onSelect={setSelected} />
           </div>
           {selected && <SidePanel idx={idx} id={selected} onSelect={setSelected} onClose={() => setSelected(null)} />}
+        </div>
+      )}
+      {agentsMd && (
+        <div className="modal" onClick={() => setAgentsMd(null)}>
+          <div className="modal-body" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-head">
+              <b>AGENTS.md</b>
+              <span>
+                <button className="secondary" onClick={() => navigator.clipboard.writeText(agentsMd)}>Copy</button>{" "}
+                <a className="secondary" download="AGENTS.md" href={`data:text/markdown;charset=utf-8,${encodeURIComponent(agentsMd)}`}>Download</a>{" "}
+                <button className="close-inline" onClick={() => setAgentsMd(null)}>×</button>
+              </span>
+            </div>
+            <pre>{agentsMd}</pre>
+          </div>
         </div>
       )}
     </main>
