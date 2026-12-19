@@ -60,7 +60,7 @@ export default function GraphView({ graph, selectedId, highlight, onSelect }: Pr
     const rfNodes: Node[] = [];
     let x = 0;
     let y = 0;
-    let colW = NODE_W + 20;
+    const colW = NODE_W + 20;
     for (const g of groups) {
       const h = PAD + g.items.length * (NODE_H + GAP) + 10;
       if (y > 0 && y + h > MAX_COL_H) {

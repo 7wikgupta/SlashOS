@@ -10,3 +10,6 @@
 - **`api/resolver.py` exposes a stub 404 `handler`:** Vercel treats every `api/*.py` as a function. The stub keeps the spec's file location without risking a build failure.
 - **Download:** `codeload.github.com/{repo}/zip/HEAD` rather than `api.github.com/.../zipball`. It isn't subject to the 60 req/h unauthenticated REST API limit (Vercel egress IPs are shared).
 - **Error status codes:** not_found 404, too_large 413, not_python 422, timeout 408.
+- **Large graphs in the UI:** unresolved-call nodes are hidden by default when there are more than 150 (toggle in the header). With nothing selected, edges are drawn faintly; selecting a function shows only its edges plus blast-radius edges, so 900+ function graphs stay readable.
+- **"Unresolved edges skipped" in blast radius:** BFS never follows unresolved edges. We report the unresolved calls whose written name ends in the name of a function in the radius (e.g. `?::helper.fmt` for `fmt`), since those are the possible callers we couldn't confirm.
+- **Frontend tests:** `node --test` on TS directly (Node ≥23 strips types) vs adding vitest/jest → **node --test**, no new dependency.

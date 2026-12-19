@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --test lib/__tests__/*.test.ts && python3 -m unittest discover -s tests -t .",
+    "dev:api": "python3 scripts/dev_api.py"
   },
   "dependencies": {
     "next": "16.5.3",
